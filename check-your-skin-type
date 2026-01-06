@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skincare Travel Guide - 找到妳的專屬肌膚方案</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .step { display: none; }
+        .step.active { display: block; }
+        .gradient-bg { background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen font-sans text-gray-800">
+
+    <div class="max-w-md mx-auto px-6 py-12">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Skincare Database</h1>
+            <p class="text-sm text-gray-500 mt-2">全球氣候與肌膚需求的精準匹配</p>
+        </header>
+
+        <section id="step1" class="step active text-center bg-white p-8 rounded-3xl shadow-lg">
+            <img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=400&q=80" alt="Skincare" class="rounded-2xl mb-6">
+            <h2 class="text-2xl font-semibold mb-4">尋找妳的完美保養品</h2>
+            <p class="text-gray-600 mb-8">針對不同氣候與個人需求，提供全球品牌的個性化推薦。</p>
+            
+            <button onclick="nextStep(2)" class="w-full bg-black text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition">Get Started!</button>
+            <p class="text-xs text-gray-400 mt-4 text-center underline cursor-pointer">*Terms and Conditions</p>
+        </section>
+
+        <section id="step2" class="step bg-white p-8 rounded-3xl shadow-lg">
+            <h3 class="text-xl font-bold mb-6">基本資料</h3>
+            
+            <label class="block mb-4">
+                <span class="text-gray-700 font-medium">您的膚質？</span>
+                <select id="skinType" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border">
+                    <option>Very Dry</option>
+                    <option>Dry</option>
+                    <option>Normal</option>
+                    <option>Combination</option>
+                    <option>Oily</option>
+                    <option>Very Oily</option>
+                    <option>I'm not sure</option>
+                </select>
+            </label>
+
+            <label class="block mb-6">
+                <span class="text-gray-700 font-medium">目前所在地 (City)？</span>
+                <input type="text" id="currentCity" placeholder="例如：New York" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border">
+            </label>
+
+            <button onclick="nextStep(3)" class="w-full bg-black text-white py-4 rounded-xl font-bold">下一步</button>
+        </section>
+
+        <section id="step3" class="step bg-white p-8 rounded-3xl shadow-lg">
+            <h3 class="text-xl font-bold mb-4">旅行計劃</h3>
+            <p class="text-sm text-gray-500 mb-6">我們會根據目的地氣候調整建議</p>
+
+            <label class="block mb-4">
+                <span class="text-gray-700 font-medium">妳要前往哪個城市？</span>
+                <input type="text" id="travelCity" placeholder="例如：Los Angeles" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border">
+            </label>
+
+            <label class="block mb-6">
+                <span class="text-gray-700 font-medium">出發月份？</span>
+                <select id="travelMonth" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border">
+                    <option value="Jan">一月</option><option value="Apr">四月</option>
+                    <option value="Jul">七月</option><option value="Oct">十月</option>
+                </select>
+            </label>
+
+            <div class="mb-6">
+                <span class="text-gray-700 font-medium block mb-2">主要的肌膚困擾？</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center space-x-2 border p-2 rounded-lg"><input type="checkbox" value="Acne"> <span>痘痘</span></label>
+                    <label class="flex items-center space-x-2 border p-2 rounded-lg"><input type="checkbox" value="Dryness"> <span>乾燥</span></label>
+                    <label class="flex items-center space-x-2 border p-2 rounded-lg"><input type="checkbox" value="Redness"> <span>泛紅</span></label>
+                    <label class="flex items-center space-x-2 border p-2 rounded-lg"><input type="checkbox" value="Dark Spots"> <span>黑斑</span></label>
+                </div>
+            </div>
+
+            <button onclick="generateResult()" class="w-full bg-black text-white py-4 rounded-xl font-bold">查看推薦</button>
+        </section>
+
+        <section id="step4" class="step">
+            <div class="bg-blue-50 p-6 rounded-2xl mb-6 border border-blue-100">
+                <h4 class="font-bold text-blue-800">氣候預報分析</h4>
+                <p id="climateAnalysis" class="text-sm text-blue-700 mt-1"></p>
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 text-center">為你精選的產品</h3>
+            <div id="recommendationList" class="space-y-4">
+                </div>
+
+            <button onclick="location.reload()" class="w-full mt-8 border-2 border-black py-3 rounded-xl font-bold">重新測試</button>
+        </section>
+    </div>
+
+    <script>
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + stepNumber).classList.add('active');
+        }
+
+        function generateResult() {
+            const travelCity = document.getElementById('travelCity').value || "LA";
+            const travelMonth = document.getElementById('travelMonth').value;
+            const skinType = document.getElementById('skinType').value;
+            
+            // 模擬氣候邏輯 [cite: 179, 180]
+            let climateText = `您將在 ${travelMonth} 前往 ${travelCity}。`;
+            if(travelMonth === 'Jan') {
+                climateText += "當地氣候溫和但稍有降雨，建議加強基礎保濕，避開過於厚重的面霜。";
+            } else {
+                climateText += "當地氣候乾燥且紫外線強，建議著重於防曬與深層補水。";
+            }
+            document.getElementById('climateAnalysis').innerText = climateText;
+
+            // 模擬推薦產品清單 [cite: 167, 184, 185]
+            const products = [
+                { brand: "CeraVe", name: "Hydrating Toner", price: "$10", tags: "濕潤 climate", img: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=150&q=80" },
+                { brand: "Murad", name: "Essential-C Cleanser", price: "$40", tags: "亮白/抗氧", img: "https://images.unsplash.com/photo-1556228578-8c7c2f1f06f2?auto=format&fit=crop&w=150&q=80" },
+                { brand: "Cetaphil", name: "Gentle Skin Cleanser", price: "$15", tags: "敏感肌適用", img: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=150&q=80" }
+            ];
+
+            let html = '';
+            products.forEach(p => {
+                html += `
+                <div class="bg-white p-4 rounded-2xl shadow-md flex items-center space-x-4 border border-gray-100">
+                    <img src="${p.img}" class="w-20 h-20 object-cover rounded-lg">
+                    <div class="flex-1">
+                        <p class="text-xs text-blue-500 font-bold uppercase">${p.brand}</p>
+                        <h5 class="font-bold text-gray-900">${p.name}</h5>
+                        <div class="flex items-center mt-1">
+                            <span class="bg-gray-100 text-gray-600 text-[10px] px-2 py-0.5 rounded-full">${p.tags}</span>
+                        </div>
+                        <p class="text-sm font-bold mt-2 text-gray-800">${p.price}</p>
+                    </div>
+                    <button class="bg-black text-white text-xs px-3 py-2 rounded-lg">購買</button>
+                </div>`;
+            });
+
+            document.getElementById('recommendationList').innerHTML = html;
+            nextStep(4);
+        }
+    </script>
+</body>
+</html>
